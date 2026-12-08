@@ -7,21 +7,26 @@ import { sql } from "@vercel/postgres";
 import { getSession } from "@/lib/session";
 
 const RP_NAME = "Mis Proyectos";
-const RP_ID = process.env.NODE_ENV === "production" ? "alexrh-projects.vercel.app" : "localhost";
-const ORIGIN = process.env.NODE_ENV === "production"
-  ? "https://alexrh-projects.vercel.app"
-  : "http://localhost:3000";
+
+function getRpIdAndOrigin(req: NextRequest) {
+  const host = req.headers.get("host") ?? "localhost:3000";
+  const rpID = host.split(":")[0]; // strip port if present
+  const proto = rpID === "localhost" ? "http" : "https";
+  const origin = `${proto}://${host}`;
+  return { rpID, origin };
+}
 
 export async function GET(req: NextRequest) {
   const session = await getSession();
   if (!session.isLoggedIn) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
+  const { rpID } = getRpIdAndOrigin(req);
   const { rows } = await sql`SELECT id FROM auth_users WHERE username = 'alexander'`;
   const userId = rows[0].id;
 
   const options = await generateRegistrationOptions({
     rpName: RP_NAME,
-    rpID: RP_ID,
+    rpID,
     userID: new TextEncoder().encode(userId),
     userName: "alexander",
     userDisplayName: "Alexander",
@@ -42,6 +47,7 @@ export async function POST(req: NextRequest) {
   const session = await getSession();
   if (!session.isLoggedIn) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
+  const { rpID, origin } = getRpIdAndOrigin(req);
   const body = await req.json();
   const { rows } = await sql`SELECT id, webauthn_challenge FROM auth_users WHERE username = 'alexander'`;
   const user = rows[0];
@@ -49,8 +55,8 @@ export async function POST(req: NextRequest) {
   const verification = await verifyRegistrationResponse({
     response: body,
     expectedChallenge: user.webauthn_challenge,
-    expectedOrigin: ORIGIN,
-    expectedRPID: RP_ID,
+    expectedOrigin: origin,
+    expectedRPID: rpID,
   });
 
   if (!verification.verified || !verification.registrationInfo) {

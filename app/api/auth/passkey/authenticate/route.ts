@@ -6,16 +6,20 @@ import {
 import { sql } from "@vercel/postgres";
 import { getSession } from "@/lib/session";
 
-const RP_ID = process.env.NODE_ENV === "production" ? "alexrh-projects.vercel.app" : "localhost";
-const ORIGIN = process.env.NODE_ENV === "production"
-  ? "https://alexrh-projects.vercel.app"
-  : "http://localhost:3000";
+function getRpIdAndOrigin(req: NextRequest) {
+  const host = req.headers.get("host") ?? "localhost:3000";
+  const rpID = host.split(":")[0];
+  const proto = rpID === "localhost" ? "http" : "https";
+  const origin = `${proto}://${host}`;
+  return { rpID, origin };
+}
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const { rpID } = getRpIdAndOrigin(req);
   const { rows: passkeys } = await sql`SELECT credential_id FROM passkeys`;
 
   const options = await generateAuthenticationOptions({
-    rpID: RP_ID,
+    rpID,
     userVerification: "required",
     allowCredentials: passkeys.map((p) => ({
       id: p.credential_id,
@@ -29,6 +33,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const { rpID, origin } = getRpIdAndOrigin(req);
   const body = await req.json();
   const { rows } = await sql`SELECT id, webauthn_challenge FROM auth_users WHERE username = 'alexander'`;
   const user = rows[0];
@@ -42,8 +47,8 @@ export async function POST(req: NextRequest) {
   const verification = await verifyAuthenticationResponse({
     response: body,
     expectedChallenge: user.webauthn_challenge,
-    expectedOrigin: ORIGIN,
-    expectedRPID: RP_ID,
+    expectedOrigin: origin,
+    expectedRPID: rpID,
     credential: {
       id: passkey.credential_id,
       publicKey: Buffer.from(passkey.public_key, "base64url"),
