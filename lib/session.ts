@@ -6,8 +6,11 @@ export interface SessionData {
   isLoggedIn?: boolean;
 }
 
+const secret = process.env.SESSION_SECRET;
+if (!secret) throw new Error("SESSION_SECRET no está configurado");
+
 export const sessionOptions: SessionOptions = {
-  password: process.env.SESSION_SECRET || "complex-password-at-least-32-chars-long!!",
+  password: secret,
   cookieName: "pm_session",
   cookieOptions: {
     secure: process.env.NODE_ENV === "production",

@@ -6,12 +6,18 @@ import {
 import { sql } from "@vercel/postgres";
 import { getSession } from "@/lib/session";
 
+const ALLOWED_ORIGINS = new Set(
+  (process.env.ALLOWED_ORIGINS ?? "http://localhost:3000").split(",").map((s) => s.trim()),
+);
+
 function getRpIdAndOrigin(req: NextRequest) {
   const host = req.headers.get("host") ?? "localhost:3000";
-  const rpID = host.split(":")[0];
-  const proto = rpID === "localhost" ? "http" : "https";
+  const proto = host.startsWith("localhost") ? "http" : "https";
   const origin = `${proto}://${host}`;
-  return { rpID, origin };
+  if (!ALLOWED_ORIGINS.has(origin)) {
+    throw new Error(`Origen no permitido: ${origin}`);
+  }
+  return { rpID: host.split(":")[0], origin };
 }
 
 export async function GET(req: NextRequest) {
