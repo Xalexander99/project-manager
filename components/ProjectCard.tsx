@@ -48,7 +48,7 @@ export function ProjectCard({ project, payments }: { project: Project; payments:
       {/* Top color stripe */}
       <div style={{ height: "2px", background: `linear-gradient(90deg, ${project.color}, ${project.color}88)` }} />
 
-      <div className="p-5 flex flex-col gap-5">
+      <div className="p-4 flex flex-col gap-4">
         {/* Header row */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-3">
@@ -70,24 +70,26 @@ export function ProjectCard({ project, payments }: { project: Project; payments:
 
         {/* Money display */}
         <div
-          className="rounded-lg p-4 flex items-end justify-between"
+          className="rounded-lg p-3 md:p-4"
           style={{ background: pending > 0 ? "var(--amber-bg)" : "var(--green-bg)" }}
         >
-          <div>
-            <p className="text-xs mb-1" style={{ color: "var(--t3)" }}>Por cobrar</p>
-            <p
-              className="num text-3xl font-bold leading-none"
-              style={{ color: pending > 0 ? "var(--amber)" : "var(--green)" }}
-            >
-              S/ {pending}
-            </p>
-          </div>
-          {paid > 0 && (
-            <div className="text-right">
-              <p className="text-xs mb-1" style={{ color: "var(--t3)" }}>Cobrado</p>
-              <p className="num text-lg font-semibold" style={{ color: "var(--green)" }}>S/ {paid}</p>
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-xs mb-1" style={{ color: "var(--t3)" }}>Por cobrar</p>
+              <p
+                className="num text-2xl md:text-3xl font-bold leading-none"
+                style={{ color: pending > 0 ? "var(--amber)" : "var(--green)" }}
+              >
+                S/ {pending}
+              </p>
             </div>
-          )}
+            {paid > 0 && (
+              <div className="text-right flex-shrink-0 border-l pl-3" style={{ borderColor: "var(--b1)" }}>
+                <p className="text-xs mb-1" style={{ color: "var(--t3)" }}>Cobrado</p>
+                <p className="num text-base font-semibold" style={{ color: "var(--green)" }}>S/ {paid}</p>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Payment progress */}

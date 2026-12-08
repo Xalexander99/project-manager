@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, CreditCard, LogOut, Fingerprint } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
-import { Suspense, useState } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { startRegistration } from "@simplewebauthn/browser";
 
 const links = [
@@ -59,6 +59,14 @@ function LogoutButton() {
 
 function RegisterPasskeyButton({ compact = false }: { compact?: boolean }) {
   const [status, setStatus] = useState<"idle" | "loading" | "ok" | "error">("idle");
+  const [registered, setRegistered] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/passkey/check")
+      .then((r) => r.json())
+      .then((d) => setRegistered(d.hasPasskey))
+      .catch(() => setRegistered(false));
+  }, []);
 
   async function handleRegister() {
     setStatus("loading");
@@ -74,12 +82,15 @@ function RegisterPasskeyButton({ compact = false }: { compact?: boolean }) {
       });
       if (!verRes.ok) throw new Error("Error al registrar");
       setStatus("ok");
-      setTimeout(() => setStatus("idle"), 3000);
+      setRegistered(true);
     } catch {
       setStatus("error");
       setTimeout(() => setStatus("idle"), 3000);
     }
   }
+
+  // Ocultar si ya está registrado y el status no es de feedback temporal
+  if (registered === true && status === "idle") return null;
 
   if (compact) {
     return (
@@ -108,7 +119,7 @@ function RegisterPasskeyButton({ compact = false }: { compact?: boolean }) {
       }}
     >
       <Fingerprint size={13} strokeWidth={1.8} />
-      {status === "loading" ? "Registrando..." : status === "ok" ? "¡Registrado!" : status === "error" ? "Error" : "Face ID"}
+      {status === "loading" ? "Registrando..." : status === "ok" ? "¡Face ID activo!" : status === "error" ? "Error" : "Registrar Face ID"}
     </button>
   );
 }
