@@ -2,6 +2,35 @@ import { NextRequest, NextResponse } from "next/server";
 import { getIronSession } from "iron-session";
 import { sessionOptions, SessionData } from "@/lib/session";
 
+function buildResponse(request: NextRequest, base: NextResponse): NextResponse {
+  // Generate a per-request nonce for the Content-Security-Policy.
+  // Next.js reads x-nonce from the request headers and applies it to its own
+  // inline hydration scripts, eliminating the need for 'unsafe-inline'.
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+
+  const csp = [
+    "default-src 'self'",
+    `script-src 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline'", // Tailwind CSS requires unsafe-inline for styles
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+
+  // Forward nonce to the page via request header so layout.tsx can read it
+  const reqHeaders = new Headers(request.headers);
+  reqHeaders.set("x-nonce", nonce);
+
+  const res = NextResponse.next({ request: { headers: reqHeaders } });
+
+  // Copy original response cookies (iron-session writes them here)
+  base.cookies.getAll().forEach((c) => res.cookies.set(c));
+
+  res.headers.set("Content-Security-Policy", csp);
+  return res;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -12,12 +41,12 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/_next") ||
     pathname === "/favicon.ico"
   ) {
-    return NextResponse.next();
+    return buildResponse(request, NextResponse.next());
   }
 
   // Validate the actual session content, not just the cookie's existence.
-  const response = NextResponse.next();
-  const session = await getIronSession<SessionData>(request, response, sessionOptions);
+  const base = NextResponse.next();
+  const session = await getIronSession<SessionData>(request, base, sessionOptions);
   if (!session.isLoggedIn) {
     const isApiRoute = pathname.startsWith("/api/");
     if (isApiRoute) {
@@ -26,7 +55,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  return response;
+  return buildResponse(request, base);
 }
 
 export const config = {

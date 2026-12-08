@@ -12,6 +12,7 @@
     "@neondatabase/serverless": "^1.2.2",
     "@simplewebauthn/browser": "^14.2.0",
     "@simplewebauthn/server": "^14.2.0",
+    "@vercel/kv": "^3.0.0",
     "@vercel/postgres": "^0.10.0",
     "bcryptjs": "^3.0.3",
     "better-auth": "^1.7.30",

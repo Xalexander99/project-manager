@@ -2,15 +2,20 @@ import { NextResponse } from "next/server";
 import { sql } from "@vercel/postgres";
 import { getSession } from "@/lib/session";
 
-// Returns whether the current user has passkeys registered.
-// Requires a valid session so unauthenticated callers can't probe security state.
-// The login page calls this after a successful password login to decide whether
-// to show the Face ID button on subsequent visits.
+// Called by the login page (unauthenticated) to decide whether to show the
+// Face ID button, and also from inside the app to reflect per-user state.
+// When logged in, filters by the current user's passkeys.
+// When not logged in, checks whether any passkeys exist in the system (safe
+// for a single-user personal app — worst case reveals "passkeys are set up").
 export async function GET() {
   const session = await getSession();
-  if (!session.isLoggedIn || !session.userId) {
-    return NextResponse.json({ hasPasskey: false });
+
+  if (session.isLoggedIn && session.userId) {
+    const { rows } = await sql`SELECT COUNT(*) as count FROM passkeys WHERE user_id = ${session.userId}`;
+    return NextResponse.json({ hasPasskey: Number(rows[0].count) > 0 });
   }
-  const { rows } = await sql`SELECT COUNT(*) as count FROM passkeys WHERE user_id = ${session.userId}`;
+
+  // Unauthenticated (login page) — global count is enough to show/hide button
+  const { rows } = await sql`SELECT COUNT(*) as count FROM passkeys`;
   return NextResponse.json({ hasPasskey: Number(rows[0].count) > 0 });
 }
