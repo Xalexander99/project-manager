@@ -104,8 +104,11 @@ export default function LoginPage() {
       <div className="w-full max-w-sm space-y-6 p-6 sm:p-8 rounded-2xl border border-border bg-card shadow-xl">
         {/* Logo / Header */}
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto">
-            <span className="text-2xl">📊</span>
+          <div
+            className="w-12 h-12 rounded-xl flex items-center justify-center mx-auto text-white text-sm font-bold"
+            style={{ background: "linear-gradient(135deg, #7C3AED, #A855F7)" }}
+          >
+            MP
           </div>
           <h1 className="text-xl font-bold tracking-tight">Mis Proyectos</h1>
           <p className="text-sm text-muted-foreground">
