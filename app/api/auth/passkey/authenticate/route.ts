@@ -16,15 +16,14 @@ function getRpIdAndOrigin(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   const { rpID } = getRpIdAndOrigin(req);
-  const { rows: passkeys } = await sql`SELECT credential_id FROM passkeys`;
 
+  // Empty allowCredentials = discoverable credential mode.
+  // The browser/device finds the passkey for this RP_ID on its own,
+  // which works across all registered devices without ID mismatch issues.
   const options = await generateAuthenticationOptions({
     rpID,
     userVerification: "required",
-    allowCredentials: passkeys.map((p) => ({
-      id: p.credential_id,
-      type: "public-key" as const,
-    })),
+    allowCredentials: [],
   });
 
   await sql`UPDATE auth_users SET webauthn_challenge = ${options.challenge} WHERE username = 'alexander'`;
