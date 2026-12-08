@@ -14,10 +14,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" suppressHydrationWarning>
-      <body className={geist.variable} style={{ minHeight: "100vh" }}>
+      <body className={`${geist.variable} font-sans`} style={{ minHeight: "100vh" }}>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <Sidebar />
-          <main style={{ marginLeft: "224px", minHeight: "100vh", padding: "0" }}>
+          {/* Desktop: left margin for sidebar. Mobile: top + bottom bar padding */}
+          <main className="md:ml-56 pt-14 md:pt-0 pb-16 md:pb-0" style={{ minHeight: "100vh" }}>
             {children}
           </main>
         </ThemeProvider>

@@ -53,6 +53,31 @@ export async function GET() {
       `;
     }
 
+    // Auth tables
+    await sql`
+      CREATE TABLE IF NOT EXISTS auth_users (
+        id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+        username TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        webauthn_challenge TEXT,
+        created_at TIMESTAMP DEFAULT NOW()
+      )
+    `;
+
+    await sql`
+      CREATE TABLE IF NOT EXISTS passkeys (
+        id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+        user_id TEXT NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,
+        credential_id TEXT NOT NULL UNIQUE,
+        public_key TEXT NOT NULL,
+        counter INTEGER NOT NULL DEFAULT 0,
+        device_type TEXT,
+        backed_up BOOLEAN DEFAULT FALSE,
+        transports TEXT,
+        created_at TIMESTAMP DEFAULT NOW()
+      )
+    `;
+
     return NextResponse.json({ ok: true, message: "Base de datos configurada correctamente" });
   } catch (error) {
     return NextResponse.json({ ok: false, error: String(error) }, { status: 500 });
