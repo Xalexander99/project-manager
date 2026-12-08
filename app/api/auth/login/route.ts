@@ -6,21 +6,28 @@ import { getSession } from "@/lib/session";
 const MAX_ATTEMPTS = 10;
 const WINDOW_SECONDS = 15 * 60;
 
-// Distributed rate limiter using @vercel/kv (Redis).
-// Falls back to in-memory when KV is not configured (local dev without KV).
-let kv: { incr: (k: string) => Promise<number>; expire: (k: string, s: number) => Promise<void>; del: (k: string) => Promise<void> } | null = null;
+type RedisClient = { incr: (k: string) => Promise<number>; expire: (k: string, s: number) => Promise<void>; del: (k: string) => Promise<void> };
+let redis: RedisClient | null = null;
 
-if (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) {
-  import("@vercel/kv").then((m) => { kv = m.kv; });
+async function getRedis(): Promise<RedisClient | null> {
+  if (redis) return redis;
+  if (process.env.REDIS_URL) {
+    const { default: Redis } = await import("ioredis");
+    const client = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 1, lazyConnect: true, enableOfflineQueue: false });
+    redis = { incr: (k) => client.incr(k), expire: (k, s) => client.expire(k, s).then(() => {}), del: (k) => client.del(k).then(() => {}) };
+    return redis;
+  }
+  return null;
 }
 
 const memStore = new Map<string, { count: number; resetAt: number }>();
 
 async function incrementAttempts(ip: string): Promise<number> {
-  if (kv) {
+  const r = await getRedis();
+  if (r) {
     const key = `login:${ip}`;
-    const count = await kv.incr(key);
-    if (count === 1) await kv.expire(key, WINDOW_SECONDS);
+    const count = await r.incr(key);
+    if (count === 1) await r.expire(key, WINDOW_SECONDS);
     return count;
   }
   const now = Date.now();
@@ -34,28 +41,18 @@ async function incrementAttempts(ip: string): Promise<number> {
 }
 
 async function clearAttempts(ip: string): Promise<void> {
-  if (kv) { await kv.del(`login:${ip}`); return; }
+  const r = await getRedis();
+  if (r) { await r.del(`login:${ip}`); return; }
   memStore.delete(ip);
-}
-
-async function getAttempts(ip: string): Promise<number> {
-  if (kv) {
-    const val = await kv.incr(`login:${ip}`);
-    // Undo the incr we just did — we only want to read
-    // Use memStore fallback instead of double-incrementing
-    return val;
-  }
-  return memStore.get(ip)?.count ?? 0;
 }
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
 
-  // Check current count before attempting
-  const currentCount = memStore.get(ip)?.count ?? 0;
-  if (!kv && currentCount >= MAX_ATTEMPTS) {
-    const rec = memStore.get(ip)!;
-    const retryAfter = Math.ceil((rec.resetAt - Date.now()) / 1000);
+  // Fast pre-check using in-memory store (Redis check happens inside incrementAttempts)
+  const memRec = memStore.get(ip);
+  if (memRec && Date.now() < memRec.resetAt && memRec.count >= MAX_ATTEMPTS) {
+    const retryAfter = Math.ceil((memRec.resetAt - Date.now()) / 1000);
     return NextResponse.json(
       { error: "Demasiados intentos. Inténtalo más tarde." },
       { status: 429, headers: { "Retry-After": String(retryAfter) } },
