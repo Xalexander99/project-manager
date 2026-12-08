@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, CreditCard, LogOut, Fingerprint } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
-import { Suspense, useState, useEffect } from "react";
+import { Suspense, useState } from "react";
 import { startRegistration } from "@simplewebauthn/browser";
 
 const links = [
@@ -59,14 +59,6 @@ function LogoutButton() {
 
 function RegisterPasskeyButton({ compact = false }: { compact?: boolean }) {
   const [status, setStatus] = useState<"idle" | "loading" | "ok" | "error">("idle");
-  const [registered, setRegistered] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    fetch("/api/auth/passkey/check")
-      .then((r) => r.json())
-      .then((d) => setRegistered(d.hasPasskey))
-      .catch(() => setRegistered(false));
-  }, []);
 
   async function handleRegister() {
     setStatus("loading");
@@ -82,24 +74,21 @@ function RegisterPasskeyButton({ compact = false }: { compact?: boolean }) {
       });
       if (!verRes.ok) throw new Error("Error al registrar");
       setStatus("ok");
-      setRegistered(true);
+      setTimeout(() => setStatus("idle"), 4000);
     } catch {
       setStatus("error");
       setTimeout(() => setStatus("idle"), 3000);
     }
   }
 
-  // Ocultar si ya está registrado y el status no es de feedback temporal
-  if (registered === true && status === "idle") return null;
-
   if (compact) {
     return (
       <button
         onClick={handleRegister}
-        disabled={status === "loading"}
+        disabled={status === "loading" || status === "ok"}
         className="flex flex-col items-center gap-1 px-4 py-2 rounded-lg transition-colors"
         style={{ color: status === "ok" ? "var(--green)" : status === "error" ? "var(--destructive)" : "var(--t3)" }}
-        title="Registrar Face ID / Huella"
+        title="Vincular Face ID / Huella en este dispositivo"
       >
         <Fingerprint size={20} strokeWidth={1.8} />
         <span className="text-[10px] font-medium">
@@ -112,14 +101,14 @@ function RegisterPasskeyButton({ compact = false }: { compact?: boolean }) {
   return (
     <button
       onClick={handleRegister}
-      disabled={status === "loading"}
+      disabled={status === "loading" || status === "ok"}
       className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors"
       style={{
         color: status === "ok" ? "var(--green)" : status === "error" ? "var(--destructive, #ef4444)" : "var(--t3)",
       }}
     >
       <Fingerprint size={13} strokeWidth={1.8} />
-      {status === "loading" ? "Registrando..." : status === "ok" ? "¡Face ID activo!" : status === "error" ? "Error" : "Registrar Face ID"}
+      {status === "loading" ? "Vinculando..." : status === "ok" ? "¡Vinculado!" : status === "error" ? "Inténtalo de nuevo" : "Vincular Face ID"}
     </button>
   );
 }
