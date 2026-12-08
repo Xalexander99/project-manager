@@ -63,6 +63,9 @@ function RegisterPasskeyButton({ compact = false }: { compact?: boolean }) {
   async function handleRegister() {
     setStatus("loading");
     try {
+      // Clear any stale/corrupt passkeys before registering fresh
+      await fetch("/api/auth/passkey/reset", { method: "POST" });
+
       const optRes = await fetch("/api/auth/passkey/register");
       if (!optRes.ok) throw new Error("No autenticado");
       const options = await optRes.json();

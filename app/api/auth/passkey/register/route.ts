@@ -64,17 +64,22 @@ export async function POST(req: NextRequest) {
   }
 
   const { credential } = verification.registrationInfo;
+  // credential.id is already a Base64URLString — do NOT re-encode it.
+  // credential.publicKey is Uint8Array — convert to base64url for storage.
   await sql`
     INSERT INTO passkeys (user_id, credential_id, public_key, counter, device_type, backed_up, transports)
     VALUES (
       ${user.id},
-      ${Buffer.from(credential.id).toString("base64url")},
+      ${credential.id},
       ${Buffer.from(credential.publicKey).toString("base64url")},
       ${credential.counter},
       ${verification.registrationInfo.credentialDeviceType},
       ${verification.registrationInfo.credentialBackedUp},
       ${body.response?.transports?.join(",") ?? ""}
     )
+    ON CONFLICT (credential_id) DO UPDATE
+      SET public_key = EXCLUDED.public_key,
+          counter    = EXCLUDED.counter
   `;
 
   return NextResponse.json({ ok: true });
