@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { updatePayment, deletePayment } from "@/lib/data";
 
+const VALID_STATUSES = new Set(["pending", "paid", "overdue"]);
+const VALID_TYPES = new Set(["installment", "one-time", "maintenance"]);
+
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const body = await req.json();
+  if (body.status !== undefined && !VALID_STATUSES.has(body.status)) {
+    return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+  }
+  if (body.type !== undefined && !VALID_TYPES.has(body.type)) {
+    return NextResponse.json({ error: "Invalid type" }, { status: 400 });
+  }
   const updated = await updatePayment(Number(id), body);
   return NextResponse.json(updated);
 }

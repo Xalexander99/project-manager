@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getIronSession } from "iron-session";
+import { sessionOptions, SessionData } from "@/lib/session";
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (
@@ -13,12 +15,18 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const session = request.cookies.get("pm_session");
-  if (!session) {
+  // Validate the actual session content, not just the cookie's existence.
+  const response = NextResponse.next();
+  const session = await getIronSession<SessionData>(request, response, sessionOptions);
+  if (!session.isLoggedIn) {
+    const isApiRoute = pathname.startsWith("/api/");
+    if (isApiRoute) {
+      return NextResponse.json({ error: "No autenticado" }, { status: 401 });
+    }
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  return NextResponse.next();
+  return response;
 }
 
 export const config = {

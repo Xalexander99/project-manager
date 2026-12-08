@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { sql } from "@vercel/postgres";
 
 export async function GET() {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json({ error: "Not available" }, { status: 404 });
+  }
+
   try {
     // Create tables
     await sql`
@@ -80,6 +84,7 @@ export async function GET() {
 
     return NextResponse.json({ ok: true, message: "Base de datos configurada correctamente" });
   } catch (error) {
-    return NextResponse.json({ ok: false, error: String(error) }, { status: 500 });
+    console.error("[setup-db]", error);
+    return NextResponse.json({ ok: false, error: "Error interno" }, { status: 500 });
   }
 }

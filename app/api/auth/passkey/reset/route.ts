@@ -6,9 +6,9 @@ import { getSession } from "@/lib/session";
 // Only accessible when logged in.
 export async function POST() {
   const session = await getSession();
-  if (!session.isLoggedIn) {
+  if (!session.isLoggedIn || !session.userId) {
     return NextResponse.json({ error: "No autenticado" }, { status: 401 });
   }
-  await sql`DELETE FROM passkeys`;
+  await sql`DELETE FROM passkeys WHERE user_id = ${session.userId}`;
   return NextResponse.json({ ok: true });
 }
