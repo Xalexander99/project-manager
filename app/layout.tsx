@@ -6,6 +6,8 @@ import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Mis Proyectos",
   description: "Gestión de proyectos y cobros",
