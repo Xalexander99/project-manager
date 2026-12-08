@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/* ── Design tokens ─────────────────────────── */
+:root {
+  --bg:        #F5F5F7;
+  --s1:        #FFFFFF;
+  --s2:        #F0F0F2;
+  --b0:        #E8E8EC;
+  --b1:        #DDDDE0;
+  --t1:        #111112;
+  --t2:        #56565A;
+  --t3:        #9B9BA0;
+  --violet:    #7C3AED;
+  --violet-bg: rgba(124,58,237,0.08);
+  --amber:     #D97706;
+  --amber-bg:  rgba(217,119,6,0.10);
+  --green:     #16A34A;
+  --green-bg:  rgba(22,163,74,0.10);
+  --red:       #DC2626;
+  --red-bg:    rgba(220,38,38,0.10);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+  --radius:    12px;
+}
+
+.dark {
+  --bg:        #0A0A0B;
+  --s1:        #111112;
+  --s2:        #18181A;
+  --b0:        #1F1F22;
+  --b1:        #2A2A2D;
+  --t1:        #EDEDEF;
+  --t2:        #9B9BA0;
+  --t3:        #56565A;
+  --violet:    #A78BFA;
+  --violet-bg: rgba(167,139,250,0.10);
+  --amber:     #F59E0B;
+  --amber-bg:  rgba(245,158,11,0.12);
+  --green:     #22C55E;
+  --green-bg:  rgba(34,197,94,0.10);
+  --red:       #EF4444;
+  --red-bg:    rgba(239,68,68,0.10);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.4), 0 1px 3px rgba(0,0,0,0.3);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--t1);
+  font-family: var(--font-sans), -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.02em;
+}
+
+/* Gradient border trick */
+.grad-border {
+  position: relative;
+  border-radius: var(--radius);
+}
+.grad-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--b1) 0%, transparent 60%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Pulse animation */
+@keyframes glow-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.5); }
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: inherit;
+  opacity: 0.3;
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+/* Hover card lift */
+.card-hover {
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.card-hover:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}

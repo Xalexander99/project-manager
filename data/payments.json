@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "project_id": 1,
+    "project_name": "Tochiro Ventas",
+    "type": "installment",
+    "label": "Cuota 1 de 3",
+    "amount": 200,
+    "currency": "PEN",
+    "due_date": "2026-12-01",
+    "paid_date": null,
+    "status": "pending"
+  },
+  {
+    "id": 2,
+    "project_id": 1,
+    "project_name": "Tochiro Ventas",
+    "type": "installment",
+    "label": "Cuota 2 de 3",
+    "amount": 100,
+    "currency": "PEN",
+    "due_date": "2027-01-01",
+    "paid_date": null,
+    "status": "pending"
+  },
+  {
+    "id": 3,
+    "project_id": 1,
+    "project_name": "Tochiro Ventas",
+    "type": "installment",
+    "label": "Cuota 3 de 3",
+    "amount": 100,
+    "currency": "PEN",
+    "due_date": "2027-02-01",
+    "paid_date": null,
+    "status": "pending"
+  },
+  {
+    "id": 4,
+    "project_id": 1,
+    "project_name": "Tochiro Ventas",
+    "type": "maintenance",
+    "label": "Mantenimiento diciembre",
+    "amount": 50,
+    "currency": "PEN",
+    "due_date": "2026-12-01",
+    "paid_date": null,
+    "status": "pending"
+  },
+  {
+    "id": 5,
+    "project_id": 2,
+    "project_name": "Tochiro Web",
+    "type": "one-time",
+    "label": "Pago único desarrollo",
+    "amount": 50,
+    "currency": "PEN",
+    "due_date": "2026-12-01",
+    "paid_date": "2026-12-08",
+    "status": "paid"
+  },
+  {
+    "id": 6,
+    "project_id": 2,
+    "project_name": "Tochiro Web",
+    "type": "maintenance",
+    "label": "Mantenimiento diciembre",
+    "amount": 15,
+    "currency": "PEN",
+    "due_date": "2026-12-01",
+    "paid_date": null,
+    "status": "pending"
+  }
+]
