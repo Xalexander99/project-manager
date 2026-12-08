@@ -38,7 +38,13 @@ export async function getProjects(): Promise<Project[]> {
 
 export async function getPayments(): Promise<Payment[]> {
   if (!process.env.POSTGRES_URL) return [];
-  const { rows } = await sql`SELECT * FROM payments ORDER BY due_date, id`;
+  const { rows } = await sql`
+    SELECT id, project_id, project_name, type, label, amount::float, currency,
+           TO_CHAR(due_date, 'YYYY-MM-DD') as due_date,
+           TO_CHAR(paid_date, 'YYYY-MM-DD') as paid_date,
+           status
+    FROM payments ORDER BY due_date, id
+  `;
   return rows as Payment[];
 }
 
