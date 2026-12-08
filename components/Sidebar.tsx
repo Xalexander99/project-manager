@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, CreditCard, LogOut } from "lucide-react";
+import { LayoutDashboard, CreditCard, LogOut, Fingerprint } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
+import { startRegistration } from "@simplewebauthn/browser";
 
 const links = [
   { href: "/", label: "Proyectos", icon: LayoutDashboard },
@@ -39,13 +40,11 @@ function NavLinks({ onClick }: { onClick?: () => void }) {
 
 function LogoutButton() {
   const router = useRouter();
-
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
     router.refresh();
   }
-
   return (
     <button
       onClick={handleLogout}
@@ -58,7 +57,62 @@ function LogoutButton() {
   );
 }
 
-// Desktop sidebar
+function RegisterPasskeyButton({ compact = false }: { compact?: boolean }) {
+  const [status, setStatus] = useState<"idle" | "loading" | "ok" | "error">("idle");
+
+  async function handleRegister() {
+    setStatus("loading");
+    try {
+      const optRes = await fetch("/api/auth/passkey/register");
+      if (!optRes.ok) throw new Error("No autenticado");
+      const options = await optRes.json();
+      const credential = await startRegistration({ optionsJSON: options });
+      const verRes = await fetch("/api/auth/passkey/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(credential),
+      });
+      if (!verRes.ok) throw new Error("Error al registrar");
+      setStatus("ok");
+      setTimeout(() => setStatus("idle"), 3000);
+    } catch {
+      setStatus("error");
+      setTimeout(() => setStatus("idle"), 3000);
+    }
+  }
+
+  if (compact) {
+    return (
+      <button
+        onClick={handleRegister}
+        disabled={status === "loading"}
+        className="flex flex-col items-center gap-1 px-4 py-2 rounded-lg transition-colors"
+        style={{ color: status === "ok" ? "var(--green)" : status === "error" ? "var(--destructive)" : "var(--t3)" }}
+        title="Registrar Face ID / Huella"
+      >
+        <Fingerprint size={20} strokeWidth={1.8} />
+        <span className="text-[10px] font-medium">
+          {status === "loading" ? "..." : status === "ok" ? "¡Listo!" : status === "error" ? "Error" : "Face ID"}
+        </span>
+      </button>
+    );
+  }
+
+  return (
+    <button
+      onClick={handleRegister}
+      disabled={status === "loading"}
+      className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors"
+      style={{
+        color: status === "ok" ? "var(--green)" : status === "error" ? "var(--destructive, #ef4444)" : "var(--t3)",
+      }}
+    >
+      <Fingerprint size={13} strokeWidth={1.8} />
+      {status === "loading" ? "Registrando..." : status === "ok" ? "¡Registrado!" : status === "error" ? "Error" : "Face ID"}
+    </button>
+  );
+}
+
 export function Sidebar() {
   return (
     <>
@@ -87,11 +141,14 @@ export function Sidebar() {
           </nav>
         </Suspense>
 
-        <div className="px-3 py-4 border-t flex items-center justify-between" style={{ borderColor: "var(--b0)" }}>
-          <LogoutButton />
-          <div className="flex items-center gap-2">
-            <span className="text-xs" style={{ color: "var(--t3)" }}>v1.0</span>
-            <ThemeToggle />
+        <div className="px-3 py-3 border-t space-y-1" style={{ borderColor: "var(--b0)" }}>
+          <RegisterPasskeyButton />
+          <div className="flex items-center justify-between">
+            <LogoutButton />
+            <div className="flex items-center gap-2">
+              <span className="text-xs" style={{ color: "var(--t3)" }}>v1.0</span>
+              <ThemeToggle />
+            </div>
           </div>
         </div>
       </aside>
@@ -154,6 +211,7 @@ function MobileNav() {
           </Link>
         );
       })}
+      <RegisterPasskeyButton compact />
       <button
         onClick={handleLogout}
         className="flex flex-col items-center gap-1 px-4 py-2 rounded-lg transition-colors"
