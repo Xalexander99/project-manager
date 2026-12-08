@@ -10,6 +10,8 @@ const ALLOWED_ORIGINS = new Set(
   (process.env.ALLOWED_ORIGINS ?? "http://localhost:3000").split(",").map((s) => s.trim()),
 );
 
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME ?? "alexander";
+
 function getRpIdAndOrigin(req: NextRequest) {
   const host = req.headers.get("host") ?? "localhost:3000";
   const proto = host.startsWith("localhost") ? "http" : "https";
@@ -32,8 +34,7 @@ export async function GET(req: NextRequest) {
     allowCredentials: [],
   });
 
-  const adminUsername = process.env.ADMIN_USERNAME ?? "alexander";
-  await sql`UPDATE auth_users SET webauthn_challenge = ${options.challenge} WHERE username = ${adminUsername}`;
+  await sql`UPDATE auth_users SET webauthn_challenge = ${options.challenge} WHERE username = ${ADMIN_USERNAME}`;
 
   return NextResponse.json(options);
 }
@@ -41,7 +42,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const { rpID, origin } = getRpIdAndOrigin(req);
   const body = await req.json();
-  const { rows } = await sql`SELECT id, webauthn_challenge FROM auth_users WHERE username = ${adminUsername}`;
+  const { rows } = await sql`SELECT id, webauthn_challenge FROM auth_users WHERE username = ${ADMIN_USERNAME}`;
   const user = rows[0];
 
   const credentialId = body.id;
