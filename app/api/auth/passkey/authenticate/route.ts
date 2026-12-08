@@ -32,7 +32,8 @@ export async function GET(req: NextRequest) {
     allowCredentials: [],
   });
 
-  await sql`UPDATE auth_users SET webauthn_challenge = ${options.challenge} WHERE username = 'alexander'`;
+  const adminUsername = process.env.ADMIN_USERNAME ?? "alexander";
+  await sql`UPDATE auth_users SET webauthn_challenge = ${options.challenge} WHERE username = ${adminUsername}`;
 
   return NextResponse.json(options);
 }
@@ -40,7 +41,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const { rpID, origin } = getRpIdAndOrigin(req);
   const body = await req.json();
-  const { rows } = await sql`SELECT id, webauthn_challenge FROM auth_users WHERE username = 'alexander'`;
+  const { rows } = await sql`SELECT id, webauthn_challenge FROM auth_users WHERE username = ${adminUsername}`;
   const user = rows[0];
 
   const credentialId = body.id;

@@ -27,15 +27,16 @@ export async function GET(req: NextRequest) {
   if (!session.isLoggedIn) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
   const { rpID } = getRpIdAndOrigin(req);
-  const { rows } = await sql`SELECT id FROM auth_users WHERE username = 'alexander'`;
+  const adminUsername = process.env.ADMIN_USERNAME ?? "alexander";
+  const { rows } = await sql`SELECT id FROM auth_users WHERE username = ${adminUsername}`;
   const userId = rows[0].id;
 
   const options = await generateRegistrationOptions({
     rpName: RP_NAME,
     rpID,
     userID: new TextEncoder().encode(userId),
-    userName: "alexander",
-    userDisplayName: "Alexander",
+    userName: adminUsername,
+    userDisplayName: adminUsername,
     attestationType: "none",
     authenticatorSelection: {
       authenticatorAttachment: "platform",
@@ -55,7 +56,8 @@ export async function POST(req: NextRequest) {
 
   const { rpID, origin } = getRpIdAndOrigin(req);
   const body = await req.json();
-  const { rows } = await sql`SELECT id, webauthn_challenge FROM auth_users WHERE username = 'alexander'`;
+  const adminUsername = process.env.ADMIN_USERNAME ?? "alexander";
+  const { rows } = await sql`SELECT id, webauthn_challenge FROM auth_users WHERE username = ${adminUsername}`;
   const user = rows[0];
 
   const verification = await verifyRegistrationResponse({

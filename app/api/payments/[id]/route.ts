@@ -14,11 +14,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Invalid type" }, { status: 400 });
   }
   const updated = await updatePayment(Number(id), body);
+  console.info(`[AUDIT] payment_updated id=${id} changes=${JSON.stringify(body)}`);
   return NextResponse.json(updated);
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   await deletePayment(Number(id));
+  console.info(`[AUDIT] payment_deleted id=${id}`);
   return NextResponse.json({ ok: true });
 }

@@ -15,13 +15,14 @@ export async function GET() {
   }
 
   try {
-    const { rows } = await sql`SELECT id FROM auth_users WHERE username = 'alexander'`;
+    const adminUsername = process.env.ADMIN_USERNAME ?? "alexander";
+    const { rows } = await sql`SELECT id FROM auth_users WHERE username = ${adminUsername}`;
     if (rows.length > 0) {
       return NextResponse.json({ ok: true, message: "Usuario ya existe" });
     }
 
     const passwordHash = await hash(adminPassword, 12);
-    await sql`INSERT INTO auth_users (username, password_hash) VALUES ('alexander', ${passwordHash})`;
+    await sql`INSERT INTO auth_users (username, password_hash) VALUES (${adminUsername}, ${passwordHash})`;
 
     return NextResponse.json({ ok: true, message: "Usuario creado" });
   } catch (error) {

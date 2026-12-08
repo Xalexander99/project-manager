@@ -24,7 +24,8 @@ export async function POST(req: NextRequest) {
 
   const { password } = await req.json();
 
-  const { rows } = await sql`SELECT id, password_hash FROM auth_users WHERE username = 'alexander'`;
+  const adminUsername = process.env.ADMIN_USERNAME ?? "alexander";
+  const { rows } = await sql`SELECT id, password_hash FROM auth_users WHERE username = ${adminUsername}`;
   if (rows.length === 0) {
     return NextResponse.json({ error: "Credenciales inválidas" }, { status: 401 });
   }
@@ -37,11 +38,13 @@ export async function POST(req: NextRequest) {
     } else {
       existing.count += 1;
     }
+    console.warn(`[AUDIT] login_failed ip=${ip} attempts=${failedAttempts.get(ip)?.count}`);
     return NextResponse.json({ error: "Credenciales inválidas" }, { status: 401 });
   }
 
   // Clear failed attempts on successful login
   failedAttempts.delete(ip);
+  console.info(`[AUDIT] login_success ip=${ip}`);
 
   const session = await getSession();
   session.userId = rows[0].id;
