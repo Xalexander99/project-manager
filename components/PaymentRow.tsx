@@ -16,6 +16,7 @@ export function PaymentRow({ payment }: { payment: Payment }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editAmount, setEditAmount] = useState(String(payment.amount));
+  const [editDate, setEditDate] = useState(payment.due_date);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -54,13 +55,23 @@ export function PaymentRow({ payment }: { payment: Payment }) {
 
   const saveAmount = async () => {
     const val = Number(editAmount);
-    if (!val || val <= 0 || val === payment.amount) { setEditing(false); return; }
+    const dateChanged = editDate !== payment.due_date && /^\d{4}-\d{2}-\d{2}$/.test(editDate);
+    if (!val || val <= 0) { setEditing(false); return; }
     setLoading(true);
-    await fetch(`/api/payments/${payment.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ amount: val }),
-    });
+    if (val !== payment.amount) {
+      await fetch(`/api/payments/${payment.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: val }),
+      });
+    }
+    if (dateChanged) {
+      await fetch(`/api/payments/${payment.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ due_date: editDate }),
+      });
+    }
     setLoading(false);
     setEditing(false);
     router.refresh();
@@ -122,9 +133,19 @@ export function PaymentRow({ payment }: { payment: Payment }) {
           </p>
         </div>
 
-        {/* Amount — inline edit */}
+        {/* Amount + date — inline edit */}
         {editing ? (
-          <div className="flex items-center gap-1.5 flex-shrink-0">
+          <div className="flex items-center gap-1.5 flex-shrink-0 flex-wrap justify-end">
+            <input
+              type="date"
+              value={editDate}
+              onChange={e => setEditDate(e.target.value)}
+              className="text-xs rounded-lg px-2 py-1 outline-none"
+              style={{
+                background: "var(--s2)", border: "1px solid var(--b1)",
+                color: "var(--t1)"
+              }}
+            />
             <span className="text-sm font-medium" style={{ color: "var(--t3)" }}>S/</span>
             <input
               ref={inputRef}

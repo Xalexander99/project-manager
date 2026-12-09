@@ -51,11 +51,22 @@ export async function getPayments(): Promise<Payment[]> {
 export async function updatePayment(id: number, updates: Partial<Payment>): Promise<Payment[]> {
   if ("amount" in updates) {
     await sql`UPDATE payments SET amount = ${updates.amount!} WHERE id = ${id}`;
+  } else if ("due_date" in updates) {
+    await sql`UPDATE payments SET due_date = ${updates.due_date!} WHERE id = ${id}`;
   } else if ("status" in updates) {
     const paidDate = updates.paid_date ?? null;
     await sql`UPDATE payments SET status = ${updates.status!}, paid_date = ${paidDate} WHERE id = ${id}`;
   }
   return getPayments();
+}
+
+export async function fixPaymentDatesToFirstOfMonth(): Promise<number> {
+  const { rowCount } = await sql`
+    UPDATE payments
+    SET due_date = DATE_TRUNC('month', due_date)::date
+    WHERE EXTRACT(DAY FROM due_date) != 1
+  `;
+  return rowCount ?? 0;
 }
 
 export async function deletePayment(id: number): Promise<void> {
