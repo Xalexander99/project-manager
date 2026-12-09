@@ -1,6 +1,6 @@
 import { getProjects, getPayments } from "@/lib/data";
 import { ProjectCard } from "@/components/ProjectCard";
-import { TrendingUp, Clock, Layers } from "lucide-react";
+import { TrendingUp, TrendingDown, Layers } from "lucide-react";
 
 export const instant = false;
 
@@ -41,7 +41,6 @@ export default async function Dashboard() {
 
   return (
     <div className="px-4 py-5 md:p-8 max-w-3xl space-y-6 md:space-y-8">
-      {/* Page header */}
       <div>
         <h1 className="text-lg md:text-xl font-semibold tracking-tight" style={{ color: "var(--t1)" }}>
           Dashboard
@@ -51,8 +50,7 @@ export default async function Dashboard() {
         </p>
       </div>
 
-      {/* Stat cards — horizontal scroll on mobile, grid on md+ */}
-      <div className="flex gap-3 overflow-x-auto pb-1 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0 snap-x snap-mandatory">
+      <div className="flex gap-3 overflow-x-auto pb-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible snap-x snap-mandatory [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: "none" }}>
         <StatCard
           label="Por cobrar"
           value={`S/ ${totalPending}`}
@@ -64,7 +62,7 @@ export default async function Dashboard() {
           label="Cobrado"
           value={`S/ ${totalPaid}`}
           sub={totalPaid === 0 ? "Sin cobros" : "Recibido"}
-          icon={TrendingUp}
+          icon={TrendingDown}
           color="var(--green)"
         />
         <StatCard
@@ -76,7 +74,6 @@ export default async function Dashboard() {
         />
       </div>
 
-      {/* Projects */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-medium" style={{ color: "var(--t2)" }}>Proyectos activos</h2>

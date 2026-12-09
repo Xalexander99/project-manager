@@ -112,9 +112,9 @@ export function PaymentRow({ payment }: { payment: Payment }) {
 
         {/* Info */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <p
-              className="text-sm font-medium truncate"
+              className="text-sm font-medium"
               style={{ color: "var(--t1)", textDecoration: isPaid ? "line-through" : "none" }}
             >
               {payment.label}

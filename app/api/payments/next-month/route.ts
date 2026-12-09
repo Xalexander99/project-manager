@@ -2,12 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { getPayments, getProjects, addPayment } from "@/lib/data";
 
 function addOneMonth(dateStr: string): string {
-  const [y, m, d] = dateStr.split("-").map(Number);
+  const [y, m] = dateStr.split("-").map(Number);
   const nextMonth = m === 12 ? 1 : m + 1;
   const nextYear = m === 12 ? y + 1 : y;
   const lastDay = new Date(nextYear, nextMonth, 0).getDate();
-  const day = Math.min(d, lastDay);
-  return `${nextYear}-${String(nextMonth).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  return `${nextYear}-${String(nextMonth).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
 }
 
 const MONTH_ES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];

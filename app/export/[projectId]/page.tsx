@@ -145,19 +145,16 @@ export default async function ExportPage({ params }: { params: Promise<{ project
             {/* Progress bar */}
             <div style={{ marginBottom: "48px" }}>
               <div style={{ height: "5px", background: "#1A1A1E", borderRadius: "100px", overflow: "hidden" }}>
-                {paidPct > 0 && (
-                  <div style={{
-                    height: "100%", borderRadius: "100px",
-                    width: `${paidPct}%`,
-                    background: `linear-gradient(90deg, #22C55E, #16A34A)`
-                  }} />
-                )}
+                <div style={{
+                  height: "100%", borderRadius: "100px",
+                  width: `${paidPct}%`,
+                  background: `linear-gradient(90deg, #22C55E, #16A34A)`,
+                  transition: "width 0.6s ease"
+                }} />
               </div>
-              {paidPct > 0 && (
-                <p style={{ fontSize: "11px", color: "#44444A", margin: "6px 0 0", textAlign: "right" }}>
-                  {paidPct}% completado
-                </p>
-              )}
+              <p style={{ fontSize: "11px", color: "#44444A", margin: "6px 0 0", textAlign: "right" }}>
+                {paidPct}% completado
+              </p>
             </div>
 
             {/* Divider with label */}
