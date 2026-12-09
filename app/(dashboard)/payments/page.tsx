@@ -22,13 +22,11 @@ export default async function PaymentsPage() {
 
   return (
     <div className="p-8 max-w-3xl space-y-8">
-      {/* Header */}
       <div>
         <h1 className="text-xl font-semibold tracking-tight" style={{ color: "var(--t1)" }}>Cobros</h1>
         <p className="text-sm mt-1" style={{ color: "var(--t2)" }}>Cuotas, pagos únicos y mantenimientos</p>
       </div>
 
-      {/* Summary card */}
       <div
         className="rounded-xl p-6"
         style={{ background: "var(--s1)", border: "1px solid var(--b0)", boxShadow: "var(--shadow-sm)" }}
@@ -62,7 +60,6 @@ export default async function PaymentsPage() {
         </div>
       </div>
 
-      {/* Grouped by project */}
       {Object.entries(byProject).map(([name, projectPayments]) => {
         const proj = projects.find(p => p.name === name);
         const pPending = projectPayments.filter(p => p.status === "pending").reduce((s, p) => s + p.amount, 0);
@@ -71,7 +68,6 @@ export default async function PaymentsPage() {
 
         return (
           <div key={name}>
-            {/* Section header */}
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 {allPaid && <CheckCircle2 size={14} style={{ color: "var(--green)" }} />}
@@ -86,7 +82,7 @@ export default async function PaymentsPage() {
                 )}
                 {proj && (
                   <Link
-                    href={`/calendar/${proj.id}`}
+                    href={`/export/${proj.id}`}
                     className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg font-medium transition-all"
                     style={{ background: "var(--violet-bg)", color: "var(--violet)", border: "1px solid transparent" }}
                   >
@@ -97,7 +93,6 @@ export default async function PaymentsPage() {
               </div>
             </div>
 
-            {/* Payment rows */}
             <div className="space-y-2">
               {projectPayments.map(p => (
                 <PaymentRow key={p.id} payment={p} />
