@@ -38,17 +38,18 @@ function NavLinks({ onClick }: { onClick?: () => void }) {
   );
 }
 
+async function logout(router: ReturnType<typeof useRouter>) {
+  await fetch("/api/auth/logout", { method: "POST" });
+  router.push("/login");
+  router.refresh();
+}
+
 function LogoutButton() {
   const router = useRouter();
-  async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
-  }
   return (
     <button
-      onClick={handleLogout}
-      className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors hover:bg-destructive/10 hover:text-destructive"
+      onClick={() => logout(router)}
+      className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors"
       style={{ color: "var(--t3)" }}
     >
       <LogOut size={13} strokeWidth={1.8} />
@@ -89,7 +90,7 @@ function RegisterPasskeyButton({ compact = false }: { compact?: boolean }) {
       <button
         onClick={handleRegister}
         disabled={status === "loading" || status === "ok"}
-        className="flex flex-col items-center gap-1 px-4 py-2 rounded-lg transition-colors"
+        className="flex flex-col items-center gap-1 px-4 py-2.5 rounded-lg transition-colors"
         style={{ color: status === "ok" ? "var(--green)" : status === "error" ? "var(--destructive)" : "var(--t3)" }}
         title="Vincular Face ID / Huella en este dispositivo"
       >
@@ -128,7 +129,7 @@ export function Sidebar() {
           <div className="flex items-center gap-2.5">
             <div
               className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-bold"
-              style={{ background: "linear-gradient(135deg, #7C3AED, #A855F7)" }}
+              style={{ background: "var(--violet)" }}
             >
               MP
             </div>
@@ -164,7 +165,7 @@ export function Sidebar() {
         <div className="flex items-center gap-2">
           <div
             className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-bold"
-            style={{ background: "linear-gradient(135deg, #7C3AED, #A855F7)" }}
+            style={{ background: "var(--violet)" }}
           >
             MP
           </div>
@@ -192,12 +193,6 @@ function MobileNav() {
   const path = usePathname();
   const router = useRouter();
 
-  async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
-  }
-
   return (
     <>
       {links.map(({ href, label, icon: Icon }) => {
@@ -206,7 +201,7 @@ function MobileNav() {
           <Link
             key={href}
             href={href}
-            className="flex flex-col items-center gap-1 px-4 py-2 rounded-lg transition-colors"
+            className="flex flex-col items-center gap-1 px-4 py-2.5 rounded-lg transition-colors"
             style={{ color: active ? "var(--violet)" : "var(--t3)" }}
           >
             <Icon size={20} strokeWidth={active ? 2.2 : 1.8} />
@@ -216,8 +211,8 @@ function MobileNav() {
       })}
       <RegisterPasskeyButton compact />
       <button
-        onClick={handleLogout}
-        className="flex flex-col items-center gap-1 px-4 py-2 rounded-lg transition-colors"
+        onClick={() => logout(router)}
+        className="flex flex-col items-center gap-1 px-4 py-2.5 rounded-lg transition-colors"
         style={{ color: "var(--t3)" }}
       >
         <LogOut size={20} strokeWidth={1.8} />

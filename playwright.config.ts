@@ -1,0 +1,35 @@
+import { defineConfig, devices } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "./tests/e2e",
+  fullyParallel: false,
+  retries: 1,
+  use: {
+    baseURL: "https://alexrh-projects.vercel.app",
+    // Para correr local: baseURL: "http://localhost:3000"
+    trace: "on-first-retry",
+    screenshot: "only-on-failure",
+    // Usa sesión guardada (ver tests/e2e/auth.setup.ts)
+    storageState: "tests/.auth/session.json",
+  },
+  projects: [
+    // 1. Login una vez
+    {
+      name: "setup",
+      testMatch: /auth\.setup\.ts/,
+      use: { storageState: undefined },
+    },
+    // 2. Tests desktop usando sesión guardada
+    {
+      name: "desktop",
+      use: { ...devices["Desktop Chrome"] },
+      dependencies: ["setup"],
+    },
+    // 3. Tests mobile
+    {
+      name: "mobile",
+      use: { ...devices["Pixel 5"] },
+      dependencies: ["setup"],
+    },
+  ],
+});

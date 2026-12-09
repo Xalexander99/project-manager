@@ -45,16 +45,13 @@ export function ProjectCard({ project, payments }: { project: Project; payments:
         boxShadow: "var(--shadow-sm)",
       }}
     >
-      {/* Top color stripe */}
-      <div style={{ height: "2px", background: `linear-gradient(90deg, ${project.color}, ${project.color}88)` }} />
 
       <div className="p-4 flex flex-col gap-4">
-        {/* Header row */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-3">
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-              style={{ background: `linear-gradient(135deg, ${project.color}, ${project.color}99)` }}
+              style={{ background: project.color }}
             >
               {project.name.charAt(0)}
             </div>
@@ -68,7 +65,6 @@ export function ProjectCard({ project, payments }: { project: Project; payments:
           <StatusDot url={project.url} />
         </div>
 
-        {/* Money display */}
         <div
           className="rounded-lg p-3 md:p-4"
           style={{ background: pending > 0 ? "var(--amber-bg)" : "var(--green-bg)" }}
@@ -92,10 +88,8 @@ export function ProjectCard({ project, payments }: { project: Project; payments:
           </div>
         </div>
 
-        {/* Payment progress */}
         <PaymentSegments payments={projectPayments} />
 
-        {/* Actions */}
         <div className="flex gap-2">
           <a
             href={project.url}
