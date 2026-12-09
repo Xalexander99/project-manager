@@ -64,6 +64,7 @@ export default async function CalendarPage({ params }: { params: Promise<{ proje
             max-width: 100% !important;
             width: 100% !important;
             border: none !important;
+            min-height: 100vh !important;
           }
           * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
