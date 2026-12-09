@@ -112,13 +112,13 @@ export function PaymentRow({ payment }: { payment: Payment }) {
 
         {/* Info */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <p
-              className="text-sm font-medium"
-              style={{ color: "var(--t1)", textDecoration: isPaid ? "line-through" : "none" }}
-            >
-              {payment.label}
-            </p>
+          <p
+            className="text-sm font-medium truncate"
+            style={{ color: "var(--t1)", textDecoration: isPaid ? "line-through" : "none" }}
+          >
+            {payment.label}
+          </p>
+          <div className="flex items-center gap-1.5 mt-0.5">
             {isMaintenance && (
               <span
                 className="text-xs px-1.5 py-0.5 rounded-md font-medium flex-shrink-0"
@@ -127,10 +127,10 @@ export function PaymentRow({ payment }: { payment: Payment }) {
                 ↻ mensual
               </span>
             )}
+            <p className="text-xs" style={{ color: "var(--t3)" }}>
+              {typeLabel[payment.type]} · vence {payment.due_date}
+            </p>
           </div>
-          <p className="text-xs mt-0.5" style={{ color: "var(--t3)" }}>
-            {typeLabel[payment.type]} · vence {payment.due_date}
-          </p>
         </div>
 
         {/* Amount + date — inline edit */}
