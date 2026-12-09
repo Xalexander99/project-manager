@@ -46,8 +46,18 @@ export default async function CalendarPage({ params }: { params: Promise<{ proje
       <style>{`
         @media print {
           .no-print { display: none !important; }
-          html, body { background: #0C0C0E !important; margin: 0 !important; }
-          .doc { box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; max-width: 100% !important; }
+          html, body { background: #0C0C0E !important; margin: 0 !important; padding: 0 !important; height: auto !important; }
+          .doc-outer { margin: 0 !important; padding: 0 !important; display: block !important; }
+          .doc {
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-top: none !important;
+          }
           * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
         @page { margin: 0; size: A4; }
@@ -73,6 +83,7 @@ export default async function CalendarPage({ params }: { params: Promise<{ proje
       </div>
 
       {/* Document */}
+      <div className="doc-outer" style={{ padding: "0 16px" }}>
       <div className="doc" style={{
         maxWidth: "620px", margin: "48px auto 80px",
         background: "#0C0C0E",
@@ -241,6 +252,7 @@ export default async function CalendarPage({ params }: { params: Promise<{ proje
           </div>
 
         </div>
+      </div>
       </div>
     </>
   );
