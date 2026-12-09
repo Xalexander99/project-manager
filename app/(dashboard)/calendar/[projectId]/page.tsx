@@ -46,7 +46,16 @@ export default async function CalendarPage({ params }: { params: Promise<{ proje
       <style>{`
         @media print {
           .no-print { display: none !important; }
-          html, body { background: #0C0C0E !important; margin: 0 !important; padding: 0 !important; height: auto !important; }
+          /* Hide sidebar and reset layout margins */
+          nav, aside, [class*="sidebar"], [class*="Sidebar"] { display: none !important; }
+          main { margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
+          html, body {
+            background: #0C0C0E !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
+          }
           .doc-outer { margin: 0 !important; padding: 0 !important; display: block !important; }
           .doc {
             box-shadow: none !important;
@@ -54,13 +63,11 @@ export default async function CalendarPage({ params }: { params: Promise<{ proje
             margin: 0 !important;
             max-width: 100% !important;
             width: 100% !important;
-            border-left: none !important;
-            border-right: none !important;
-            border-top: none !important;
+            border: none !important;
           }
           * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
-        @page { margin: 0; size: A4; }
+        @page { margin: 0; size: auto; }
         html { background: #07070A; min-height: 100%; }
         body { background: #07070A; margin: 0; font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
       `}</style>
