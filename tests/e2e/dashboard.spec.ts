@@ -8,10 +8,10 @@ test.describe("Dashboard", () => {
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 
     // Muestra stat de Por cobrar
-    await expect(page.getByText("Por cobrar")).toBeVisible();
+    await expect(page.getByText("Por cobrar").first()).toBeVisible();
 
     // Muestra stat de Cobrado
-    await expect(page.getByText("Cobrado")).toBeVisible();
+    await expect(page.getByText("Cobrado").first()).toBeVisible();
 
     // Hay al menos un proyecto
     await expect(page.getByText("Proyectos activos")).toBeVisible();

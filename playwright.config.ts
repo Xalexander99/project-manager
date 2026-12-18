@@ -7,6 +7,8 @@ export default defineConfig({
   use: {
     baseURL: "https://alexrh-projects.vercel.app",
     // Para correr local: baseURL: "http://localhost:3000"
+    // Usa el Google Chrome instalado (el Chromium descargado por Playwright falló en esta PC)
+    channel: "chrome",
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     // Usa sesión guardada (ver tests/e2e/auth.setup.ts)
@@ -17,7 +19,7 @@ export default defineConfig({
     {
       name: "setup",
       testMatch: /auth\.setup\.ts/,
-      use: { storageState: undefined },
+      use: { storageState: { cookies: [], origins: [] } },
     },
     // 2. Tests desktop usando sesión guardada
     {

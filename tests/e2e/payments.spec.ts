@@ -25,22 +25,21 @@ test.describe("Cobros", () => {
   });
 
   test("exportar abre página de invoice", async ({ page }) => {
-    const [newPage] = await Promise.all([
-      page.context().waitForEvent("page"),
-      page.getByRole("link", { name: "Exportar" }).first().click(),
-    ]);
-
-    // La URL tiene /export/
-    expect(newPage.url()).toContain("/export/");
+    // El link navega en la misma pestaña
+    await page.getByRole("link", { name: "Exportar" }).first().click();
+    await page.waitForURL(/\/export\//);
 
     // Tiene botón de PDF
-    await expect(newPage.getByRole("button", { name: /exportar pdf/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /exportar pdf/i })).toBeVisible();
 
     // No tiene sidebar
-    await expect(newPage.locator("aside")).not.toBeVisible();
+    await expect(page.locator("aside")).not.toBeVisible();
   });
 
-  test("siguiente mes genera fecha en fin de mes", async ({ page }) => {
+  test("siguiente mes genera fecha en fin de mes", async ({ page, baseURL }) => {
+    // Este test CREA pagos reales: solo corre contra un servidor local.
+    test.skip(!baseURL?.includes("localhost"), "Modifica datos; no correr contra producción");
+
     // Captura fechas antes
     const fechasAntes = await page.locator("text=/vence \\d{4}-\\d{2}-\\d{2}/").allTextContents();
 
