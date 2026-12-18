@@ -59,7 +59,11 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { password } = await req.json();
+  const body = await req.json().catch(() => null);
+  const password = body?.password;
+  if (typeof password !== "string" || password.length === 0 || password.length > 200) {
+    return NextResponse.json({ error: "Credenciales inválidas" }, { status: 401 });
+  }
 
   const adminUsername = process.env.ADMIN_USERNAME ?? "alexander";
   const { rows } = await sql`SELECT id, password_hash FROM auth_users WHERE username = ${adminUsername}`;

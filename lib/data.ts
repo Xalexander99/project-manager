@@ -60,15 +60,6 @@ export async function updatePayment(id: number, updates: Partial<Payment>): Prom
   return getPayments();
 }
 
-export async function fixPaymentDatesToFirstOfMonth(): Promise<number> {
-  const { rowCount } = await sql`
-    UPDATE payments
-    SET due_date = DATE_TRUNC('month', due_date)::date
-    WHERE EXTRACT(DAY FROM due_date) != 1
-  `;
-  return rowCount ?? 0;
-}
-
 export async function deletePayment(id: number): Promise<void> {
   await sql`DELETE FROM payments WHERE id = ${id}`;
 }

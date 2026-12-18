@@ -44,8 +44,14 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const { rows } = await sql`SELECT id, webauthn_challenge FROM auth_users WHERE username = ${ADMIN_USERNAME}`;
   const user = rows[0];
+  if (!user || !user.webauthn_challenge) {
+    return NextResponse.json({ error: "Autenticación fallida" }, { status: 400 });
+  }
 
   const credentialId = body.id;
+  if (typeof credentialId !== "string") {
+    return NextResponse.json({ error: "Autenticación fallida" }, { status: 400 });
+  }
   const { rows: passkeys } = await sql`SELECT * FROM passkeys WHERE credential_id = ${credentialId}`;
   if (passkeys.length === 0) return NextResponse.json({ error: "Passkey no encontrado" }, { status: 400 });
 
@@ -67,6 +73,8 @@ export async function POST(req: NextRequest) {
   if (!verification.verified) return NextResponse.json({ error: "Autenticación fallida" }, { status: 401 });
 
   await sql`UPDATE passkeys SET counter = ${verification.authenticationInfo.newCounter} WHERE id = ${passkey.id}`;
+  // El challenge es de un solo uso: se invalida para que la respuesta no pueda reutilizarse.
+  await sql`UPDATE auth_users SET webauthn_challenge = NULL WHERE id = ${user.id}`;
 
   const session = await getSession();
   session.userId = user.id;
