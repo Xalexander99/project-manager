@@ -5,9 +5,7 @@
  * Run with: npx playwright test --project=setup --headed
  */
 import { test as setup } from "@playwright/test";
-import path from "path";
-
-export const AUTH_FILE = path.join(__dirname, "../.auth/session.json");
+import { AUTH_FILE } from "../session-path";
 
 setup("authenticate", async ({ page }) => {
   setup.setTimeout(150_000);

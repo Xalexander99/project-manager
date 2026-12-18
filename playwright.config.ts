@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { AUTH_FILE } from "./tests/session-path";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -12,7 +13,7 @@ export default defineConfig({
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     // Usa sesión guardada (ver tests/e2e/auth.setup.ts)
-    storageState: "tests/.auth/session.json",
+    storageState: AUTH_FILE,
   },
   projects: [
     // 1. Login una vez
