@@ -21,6 +21,8 @@ function buildResponse(request: NextRequest, base: NextResponse): NextResponse {
   // Forward nonce to the page via request header so layout.tsx can read it
   const reqHeaders = new Headers(request.headers);
   reqHeaders.set("x-nonce", nonce);
+  // Next.js toma el nonce para sus propios scripts de la CSP de la petición.
+  reqHeaders.set("Content-Security-Policy", csp);
 
   const res = NextResponse.next({ request: { headers: reqHeaders } });
 
