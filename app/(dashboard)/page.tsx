@@ -2,8 +2,6 @@ import { getProjects, getPayments } from "@/lib/data";
 import { ProjectCard } from "@/components/ProjectCard";
 import { TrendingUp, TrendingDown, Layers } from "lucide-react";
 
-export const instant = false;
-
 function StatCard({
   label, value, sub, icon: Icon, color
 }: {

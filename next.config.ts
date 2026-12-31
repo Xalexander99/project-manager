@@ -14,8 +14,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // No activar cacheComponents / partialPrefetching: el prerenderizado parcial es
+  // incompatible con la CSP con nonce de proxy.ts y bloquea todo el JavaScript.
   turbopack: {
     rules: {
       "*.css": {

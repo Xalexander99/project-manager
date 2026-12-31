@@ -6,8 +6,6 @@ import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 
-export const instant = false;
-
 export const metadata: Metadata = {
   title: "Mis Proyectos",
   description: "Gestión de proyectos y cobros",

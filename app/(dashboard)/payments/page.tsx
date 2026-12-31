@@ -4,8 +4,6 @@ import { NextMonthButton } from "@/components/NextMonthButton";
 import { FileText, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 
-export const instant = false;
-
 export default async function PaymentsPage() {
   const [payments, projects] = await Promise.all([getPayments(), getProjects()]);
 

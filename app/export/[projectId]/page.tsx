@@ -3,8 +3,6 @@ import { notFound } from "next/navigation";
 import { PrintButton } from "@/components/PrintButton";
 import { IssuedDate } from "@/components/IssuedDate";
 
-export const instant = false;
-
 const MONTH_ES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const MONTH_SHORT = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
 
